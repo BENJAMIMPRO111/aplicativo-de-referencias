@@ -110,7 +110,7 @@ button{font:inherit;color:inherit;cursor:pointer}
  <button class="tool" data-tool="ellipse" title="Elipse (O)"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/></svg><span class="key">O</span></button>
  <button class="tool" data-tool="arrow" title="Seta inteligente (G)"><svg viewBox="0 0 24 24"><path d="M4 12h15M13 5l7 7-7 7"/></svg><span class="key">G</span></button>
  <button class="tool" data-tool="line" title="Linha (L)"><svg viewBox="0 0 24 24"><path d="M4 12h16"/></svg><span class="key">L</span></button>
- <button class="tool" data-tool="draw" title="Desenhar à mão livre (D)"><svg viewBox="0 0 24 24"><path d="M4 20l4.5-1 11-11a2.1 2.1 0 0 0-3-3l-11 11L4 20zM14.5 6.5l3 3"/></svg><span class="key">D</span></button>
+ <button class="tool" data-tool="draw" title="Desenhar à mão livre (P)"><svg viewBox="0 0 24 24"><path d="M4 20l4.5-1 11-11a2.1 2.1 0 0 0-3-3l-11 11L4 20zM14.5 6.5l3 3"/></svg><span class="key">P</span></button>
  <button class="tool" data-tool="text" title="Texto livre (T)"><svg viewBox="0 0 24 24"><path d="M4 6V4h16v2M12 4v16M8 20h8"/></svg><span class="key">T</span></button>
  <button class="tool" data-tool="checklist" title="Checklist (C)"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="5" height="5" rx="1"/><path d="M5 6.5l1.2 1.2L8 5.8M12 6.5h8M4 15h5v5H4zM12 17.5h8"/></svg><span class="key">C</span></button>
  <button class="tool" data-tool="image" title="Adicionar imagem (I)"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.5"/><path d="M21 15l-5-5L5 20"/></svg><span class="key">I</span></button>
@@ -258,7 +258,7 @@ function connectorPath(l){
  const a=endpointPoint(l.from),b=endpointPoint(l.to);
  if(l.type==="line")return"M"+a.x+" "+a.y+" L"+b.x+" "+b.y;
  if(l.points&&l.points.length>2){
-  const pts=[a].concat(l.points.slice(1,-1),[b]);let d="M"+pts[0].x+" "+pts[0].y;
+  const pts=[a].concat(l.points.slice(1),[b]);let d="M"+pts[0].x+" "+pts[0].y;
   const toDir=endpointDirection(l.to),len=Math.max(24,Math.min(80,Math.hypot(b.x-a.x,b.y-a.y)*.16));
   for(let i=0;i<pts.length-1;i++){
    const p0=pts[Math.max(0,i-1)],p1=pts[i],p2=pts[i+1],p3=pts[Math.min(pts.length-1,i+2)];
@@ -458,7 +458,7 @@ function applyColor(color){
 }
 palette.querySelectorAll("[data-color]").forEach(b=>b.addEventListener("click",()=>applyColor(b.dataset.color)));
 $("#custom-color").addEventListener("input",ev=>applyColor(ev.target.value));
-document.addEventListener("pointerdown",ev=>{if(!palette.contains(ev.target)&&ev.target!==$("#color-button"))palette.classList.remove("open");if(!moreMenu.contains(ev.target)&&ev.target!==$("#more-button"))moreMenu.classList.remove("open");});
+document.addEventListener("pointerdown",ev=>{if(!palette.contains(ev.target)&&ev.target!==$("#color-button"))palette.classList.remove("open");if(!moreMenu.contains(ev.target)&&ev.target!==$("#more-button"))moreMenu.classList.remove("open");if(!boardMenu.contains(ev.target)&&!ev.target.closest("#bottom-controls"))boardMenu.classList.remove("open");});
 function undo(){if(!undoStack.length)return;redoStack.push(JSON.stringify(state));state=JSON.parse(undoStack.pop());selectedIds.clear();selectedLink=null;renderAll();save(false);}
 function redo(){if(!redoStack.length)return;undoStack.push(JSON.stringify(state));state=JSON.parse(redoStack.pop());selectedIds.clear();selectedLink=null;renderAll();save(false);}
 $("#undo-button").onclick=undo;$("#redo-button").onclick=redo;
@@ -521,7 +521,7 @@ window.addEventListener("keydown",ev=>{
  if(ev.key==="Delete"||ev.key==="Backspace"){deleteSelection();return;}
  if(ev.key==="Escape"){setTool("select");selectedIds.clear();selectedLink=null;renderAll();return;}
  if(ev.key.toLowerCase()==="k"){locked=!locked;setTool(locked?"hand":"select");return;}
- const map={v:"select",h:"hand",r:"rectangle",o:"ellipse",g:"arrow",l:"line",t:"text",c:"checklist",e:"eraser"};
+ const map={v:"select",h:"hand",r:"rectangle",o:"ellipse",g:"arrow",l:"line",p:"draw",t:"text",c:"checklist",e:"eraser"};
  if(map[ev.key.toLowerCase()])setTool(map[ev.key.toLowerCase()]);
  if(ev.key.toLowerCase()==="i")fileInput.click();
 });
