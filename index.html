@@ -68,8 +68,6 @@ button{font:inherit;color:inherit;cursor:pointer}
 #file-input{display:none}
 #toast{position:fixed;right:23px;top:68px;z-index:45;padding:8px 11px;border-radius:8px;background:#292a31;border:1px solid #454650;color:#d8d7df;font-size:12px;opacity:0;transform:translateY(-4px);transition:.18s;pointer-events:none}
 #toast.show{opacity:1;transform:translateY(0)}
-#help{position:fixed;left:18px;bottom:17px;z-index:10;color:#777985;font-size:11px;opacity:0;transition:opacity .2s;pointer-events:none}
-#viewport:hover #help{opacity:.65}
 @media(max-width:900px){#toolbar{top:auto;bottom:15px;max-width:calc(100vw - 22px);overflow-x:auto;justify-content:flex-start;left:11px;right:11px;transform:none}#save-button{top:14px;right:14px}#palette{top:auto;bottom:72px;left:50%;transform:translateX(-50%)}#help{display:none}}
 @media(max-width:560px){.tool{width:35px;height:37px}#toolbar{gap:1px;padding:6px}#save-button{height:35px;font-size:11px}}
 </style>
@@ -83,8 +81,7 @@ button{font:inherit;color:inherit;cursor:pointer}
   </svg>
   <div id="nodes"></div>
  </div>
- <div id="help">Espaço + arrastar: mover tela · Scroll: zoom · Ctrl + V: colar imagem</div>
-</main>
+ </main>
 
 <nav id="toolbar" aria-label="Ferramentas do quadro">
  <button class="tool" data-tool="lock" title="Bloquear / desbloquear canvas (K)"><svg viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 7.7-1.5M12 15v2"/></svg></button>
@@ -198,6 +195,11 @@ function endpointDirection(ep){return ep&&ep.dir?ep.dir:{x:0,y:0};}
 function connectorPath(l){
  const a=endpointPoint(l.from),b=endpointPoint(l.to);
  if(l.type==="line")return"M"+a.x+" "+a.y+" L"+b.x+" "+b.y;
+ if(l.points&&l.points.length>2){
+  const pts=[a].concat(l.points.slice(1,-1),[b]);let d="M"+pts[0].x+" "+pts[0].y;
+  for(let i=1;i<pts.length-1;i++){const mid={x:(pts[i].x+pts[i+1].x)/2,y:(pts[i].y+pts[i+1].y)/2};d+=" Q"+pts[i].x+" "+pts[i].y+" "+mid.x+" "+mid.y;}
+  d+=" L"+b.x+" "+b.y;return d;
+ }
  const d=Math.hypot(b.x-a.x,b.y-a.y),len=Math.max(38,Math.min(145,d*.38));
  const da=endpointDirection(l.from),db=endpointDirection(l.to);
  const c1={x:a.x+da.x*len,y:a.y+da.y*len};
@@ -258,7 +260,7 @@ function viewportPointerDown(ev){
  }
  if(activeTool==="arrow"||activeTool==="line"){
   const startNode=hit?elementById(hit.dataset.id):hitNodeAt(p.x,p.y);
-  const from=anchorOrPoint(startNode,p);previewLink={id:"preview",type:activeTool,color:activeColor,from:from,to:{x:p.x,y:p.y}};gesture={kind:"link",type:activeTool,start:p,startNode:startNode&&startNode.id,from:from};renderLinks();ev.preventDefault();return;
+  snapshot();const from=anchorOrPoint(startNode,p);previewLink={id:"preview",type:activeTool,color:activeColor,from:from,to:{x:p.x,y:p.y},points:[p]};gesture={kind:"link",type:activeTool,start:p,startNode:startNode&&startNode.id,from:from};renderLinks();ev.preventDefault();return;
  }
  if(activeTool==="draw"){
   snapshot();previewStroke={color:activeColor,points:[p]};gesture={kind:"draw"};renderStrokes();ev.preventDefault();return;
@@ -287,6 +289,8 @@ function updateGesture(ev){
   gesture.current=p;const x=Math.min(gesture.start.x,p.x),y=Math.min(gesture.start.y,p.y),w=Math.max(1,Math.abs(p.x-gesture.start.x)),h=Math.max(1,Math.abs(p.y-gesture.start.y));previewShape.style.left=x+"px";previewShape.style.top=y+"px";previewShape.style.width=w+"px";previewShape.style.height=h+"px";return;
  }
  if(gesture.kind==="link"){
+  const last=previewLink.points[previewLink.points.length-1];
+  if(Math.hypot(p.x-last.x,p.y-last.y)>5&&previewLink.points.length<350)previewLink.points.push(p);
   const target=elementAtClient(ev.clientX,ev.clientY);const to=anchorOrPoint(target,p);
   previewLink.to=to;renderLinks();return;
  }
@@ -306,7 +310,7 @@ function finishGesture(ev){
  }
  if(g.kind==="link"){
   const target=elementAtClient(ev.clientX,ev.clientY);const to=anchorOrPoint(target,p);
-  state.links.push({id:uid(),type:g.type,color:activeColor,from:g.from,to:to});previewLink=null;selectedIds.clear();selectedLink=null;renderLinks();renderNodes();autosave();
+  if(Math.hypot(p.x-g.start.x,p.y-g.start.y)>6)state.links.push({id:uid(),type:g.type,color:activeColor,from:g.from,to:to,points:previewLink.points.slice()});previewLink=null;selectedIds.clear();selectedLink=null;renderLinks();renderNodes();autosave();
  }
  if(g.kind==="draw"){
   if(previewStroke&&previewStroke.points.length>1)state.strokes.push({id:uid(),color:activeColor,points:previewStroke.points});
