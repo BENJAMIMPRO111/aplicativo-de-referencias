@@ -367,8 +367,9 @@ $("#undo-button").onclick=undo;$("#redo-button").onclick=redo;
 saveButton.addEventListener("click",()=>save(true));
 function deleteSelection(){
  if(selectedIds.size===0&&!selectedLink)return;snapshot();
- const ids=[...selectedIds];state.elements=state.elements.filter(e=>!selectedIds.has(e.id));
+ const ids=[...selectedIds];
  state.links.forEach(l=>["from","to"].forEach(k=>{if(l[k]&&l[k].ref&&selectedIds.has(l[k].ref)){const p=endpointPoint(l[k]);l[k]={x:p.x,y:p.y};}}));
+ state.elements=state.elements.filter(e=>!selectedIds.has(e.id));
  if(selectedLink)state.links=state.links.filter(l=>l.id!==selectedLink);
  selectedIds.clear();selectedLink=null;renderAll();autosave();
 }
