@@ -224,6 +224,7 @@ function renderNodes(){
  nodesLayer.innerHTML="";
  state.elements.forEach(e=>{
   const n=document.createElement("div");n.className="node";n.dataset.id=e.id;n.style.left=e.x+"px";n.style.top=e.y+"px";n.style.width=e.w+"px";n.style.height=e.h+"px";
+  if(e.type==="checklist")n.style.height="auto";
   if(selectedIds.has(e.id))n.classList.add("selected");
   if(e.type==="text"){
    n.classList.add("text-node");n.style.color=e.color||"#e9e7f0";
@@ -232,17 +233,17 @@ function renderNodes(){
    edit.addEventListener("input",()=>{e.text=edit.textContent;autosave();});n.append(edit);
   }else if(e.type==="checklist"){
    n.classList.add("task-node");
-   const title=document.createElement("div");title.className="task-title";title.contentEditable="true";title.spellcheck=true;title.textContent=e.title||"";title.addEventListener("input",()=>{e.title=title.textContent;autosave();});n.append(title);
+   const title=document.createElement("div");title.className="task-title";title.contentEditable="true";title.spellcheck=true;title.textContent=e.title||"";title.addEventListener("input",()=>{e.title=title.textContent;e.h=n.offsetHeight;renderLinks();autosave();});n.append(title);
    const rows=document.createElement("div");rows.className="task-rows";
    (e.rows||[]).forEach(row=>{
     const r=document.createElement("div");r.className="task-row"+(row.done?" done":"");
     const cb=document.createElement("button");cb.className="task-check"+(row.done?" checked":"");cb.type="button";cb.setAttribute("aria-label","Marcar tarefa");cb.onclick=ev=>{ev.stopPropagation();snapshot();row.done=!row.done;renderNodes();autosave();};
-    const txt=document.createElement("div");txt.className="task-text";txt.contentEditable="true";txt.spellcheck=true;txt.textContent=row.text||"";txt.addEventListener("input",()=>{row.text=txt.textContent;autosave();});
+    const txt=document.createElement("div");txt.className="task-text";txt.contentEditable="true";txt.spellcheck=true;txt.textContent=row.text||"";txt.addEventListener("input",()=>{row.text=txt.textContent;e.h=n.offsetHeight;renderLinks();autosave();});
     const rm=document.createElement("button");rm.className="remove-row";rm.type="button";rm.textContent="×";rm.title="Remover tarefa";rm.onclick=ev=>{ev.stopPropagation();snapshot();e.rows=e.rows.filter(x=>x.id!==row.id);renderNodes();autosave();};
     r.append(cb,txt,rm);rows.append(r);
    });
    n.append(rows);
-   const add=document.createElement("button");add.type="button";add.className="add-task";add.textContent="+ Adicionar tarefa";add.onclick=ev=>{ev.stopPropagation();snapshot();e.rows.push({id:uid(),text:"",done:false});renderNodes();autosave();const edit=nodesLayer.querySelector('[data-id="'+e.id+'"] .task-row:last-child .task-text');if(edit)edit.focus();};n.append(add);
+   const add=document.createElement("button");add.type="button";add.className="add-task";add.textContent="+ Adicionar tarefa";add.onclick=ev=>{ev.stopPropagation();snapshot();e.rows.push({id:uid(),text:"",done:false});renderNodes();autosave();const edit=nodesLayer.querySelector('[data-id="'+e.id+'"] .task-row:last-child .task-text');if(edit)edit.focus();};n.append(add);e.h=Math.max(110,n.offsetHeight);
   }else if(e.type==="image"){
    n.classList.add("image-node");const img=document.createElement("img");img.src=e.src;img.alt="Imagem de referência";n.append(img);
   }else if(["rectangle","diamond","ellipse"].includes(e.type)){
@@ -544,7 +545,7 @@ try{
  const saved=localStorage.getItem(STORAGE_KEY);
  if(saved){
   const parsed=JSON.parse(saved);
-  if(parsed&&Array.isArray(parsed.boards)){boards=parsed.boards;activeBoardId=parsed.activeBoardId|| (boards[0]&&boards[0].id)||"";const active=boards.find(b=>b.id===activeBoardId);state=active?clone(active.data):{elements:[],links:[],strokes:[]};}
+  if(parsed&&Array.isArray(parsed.boards)){boards=parsed.boards;activeBoardId=parsed.activeBoardId|| (boards[0]&&boards[0].id)||"";if(!boards.some(b=>b.id===activeBoardId))activeBoardId=(boards[0]&&boards[0].id)||"";const active=boards.find(b=>b.id===activeBoardId);state=active?clone(active.data):{elements:[],links:[],strokes:[]};}
   else{state=parsed;activeBoardId=uid();boards=[{id:activeBoardId,name:"Meu quadro",data:clone(state)}];}
  }else if(migrateOld()){activeBoardId=uid();boards=[{id:activeBoardId,name:"Meu quadro",data:clone(state)}];}
  if(!boards.length){activeBoardId=uid();boards=[{id:activeBoardId,name:"Quadro 1",data:clone(state)}];}
