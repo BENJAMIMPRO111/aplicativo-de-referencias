@@ -97,7 +97,8 @@ button{font:inherit;color:inherit;cursor:pointer}
   </svg>
   <div id="nodes"></div>
  </div>
- </main>
+ <div id="marquee"></div>
+</main>
 
 <nav id="toolbar" aria-label="Ferramentas do quadro">
  <button class="tool" data-tool="lock" title="Bloquear / desbloquear canvas (K)"><svg viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 7.7-1.5M12 15v2"/></svg></button>
@@ -291,7 +292,7 @@ function renderLinks(){
  state.links.forEach(l=>{const selected=l.id===selectedLink;html+='<path class="connector'+(selected?' selected':'')+'" data-link="'+l.id+'" d="'+connectorPath(l)+'" stroke="'+(l.color||activeColor)+'" />';if(l.type==="arrow")html+='<polygon points="'+arrowHeadPoints(l)+'" fill="'+(l.color||activeColor)+'" pointer-events="none"/>';});
  if(previewLink){html+='<path class="connector preview" d="'+connectorPath(previewLink)+'" stroke="'+previewLink.color+'"/>';if(previewLink.type==="arrow")html+='<polygon points="'+arrowHeadPoints(previewLink)+'" fill="'+previewLink.color+'" pointer-events="none"/>';}
  linkLayer.innerHTML=html;
- linkLayer.querySelectorAll("[data-link]").forEach(path=>path.addEventListener("pointerdown",ev=>{ev.stopPropagation();if(activeTool==="eraser"){const id=path.dataset.link;snapshot();state.links=state.links.filter(l=>l.id!==id);renderLinks();autosave();return;}selectedLink=path.dataset.link;selectedIds.clear();renderNodes();renderLinks();}));
+ linkLayer.querySelectorAll("[data-link]").forEach(path=>path.addEventListener("pointerdown",ev=>{if(activeTool==="eraser")return;ev.stopPropagation();selectedLink=path.dataset.link;selectedIds.clear();renderNodes();renderLinks();}));
 }
 function renderStrokes(){
  let html="";
