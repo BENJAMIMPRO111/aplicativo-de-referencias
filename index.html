@@ -24,7 +24,11 @@ button{font:inherit;color:inherit;cursor:pointer}
 .node.selected:after{content:"";position:absolute;inset:-5px;border:1.5px solid var(--accent);border-radius:7px;pointer-events:none}
 .node .resize-handle{position:absolute;right:-10px;bottom:-10px;width:16px;height:16px;border-radius:50%;border:2px solid #e8e4ff;background:var(--accent);cursor:nwse-resize;z-index:8;padding:0}
 .text-node{width:310px;min-height:60px;padding:5px 7px;color:#e9e7ef;font:23px/1.45 "Segoe Print","Bradley Hand","Comic Sans MS",cursive;white-space:pre-wrap;overflow-wrap:anywhere;outline:none;background:transparent}
-.text-node[contenteditable=true]:empty:before{content:attr(data-placeholder);color:#85828d}
+.text-edit[contenteditable=true]:empty:before{content:attr(data-placeholder);color:#85828d}
+.node-grip{display:none;position:absolute;left:0;top:-19px;width:24px;height:16px;border:0;border-radius:5px;background:#393944;cursor:grab;padding:0}
+.node.selected .node-grip{display:block}
+.node-grip:before{content:"";display:block;width:13px;height:9px;margin:auto;background-image:radial-gradient(#d9d7e5 1.25px,transparent 1.4px);background-size:5px 5px}
+.text-edit{width:100%;min-height:40px;outline:none;white-space:pre-wrap;overflow-wrap:anywhere}
 .text-node.selected{background:#ffffff06;border-radius:5px}
 .task-node{width:286px;min-height:110px;padding:14px 15px 12px;background:#22242a;border:1px solid #393b44;border-radius:11px;box-shadow:var(--shadow);color:#efeff3}
 .task-title{font-size:15px;font-weight:650;outline:none;min-height:23px;margin:0 0 10px;overflow-wrap:anywhere}
@@ -162,8 +166,10 @@ function renderNodes(){
   const n=document.createElement("div");n.className="node";n.dataset.id=e.id;n.style.left=e.x+"px";n.style.top=e.y+"px";n.style.width=e.w+"px";n.style.height=e.h+"px";
   if(selectedIds.has(e.id))n.classList.add("selected");
   if(e.type==="text"){
-   n.classList.add("text-node");n.style.color=e.color||"#e9e7f0";n.contentEditable="true";n.spellcheck=true;n.dataset.placeholder="Escreva livremente…";n.textContent=e.text||"";
-   n.addEventListener("input",()=>{e.text=n.textContent;autosave();});
+   n.classList.add("text-node");n.style.color=e.color||"#e9e7f0";
+   const grip=document.createElement("button");grip.type="button";grip.className="node-grip";grip.title="Arrastar texto";n.append(grip);
+   const edit=document.createElement("div");edit.className="text-edit";edit.contentEditable="true";edit.spellcheck=true;edit.dataset.placeholder="Escreva livremente…";edit.textContent=e.text||"";
+   edit.addEventListener("input",()=>{e.text=edit.textContent;autosave();});n.append(edit);
   }else if(e.type==="checklist"){
    n.classList.add("task-node");
    const title=document.createElement("div");title.className="task-title";title.contentEditable="true";title.spellcheck=true;title.textContent=e.title||"";title.addEventListener("input",()=>{e.title=title.textContent;autosave();});n.append(title);
@@ -275,7 +281,7 @@ function updateGesture(ev){
   renderLinks();autosave();return;
  }
  if(gesture.kind==="resize"){
-  const e=elementById(gesture.id);if(e){e.w=Math.max(45,gesture.w+p.x-gesture.start.x);e.h=Math.max(35,gesture.h+p.y-gesture.start.y);const node=nodesLayer.querySelector('[data-id="'+e.id+'"]');if(node){node.style.width=e.w+"px";node.style.height=e.h+"px";}renderLinks();autosave();}return;
+  const e=elementById(gesture.id);if(e){e.w=Math.max(45,gesture.w+p.x-gesture.start.x);e.h=e.type==="image"?e.w*(e.aspect||1):Math.max(35,gesture.h+p.y-gesture.start.y);const node=nodesLayer.querySelector('[data-id="'+e.id+'"]');if(node){node.style.width=e.w+"px";node.style.height=e.h+"px";}renderLinks();autosave();}return;
  }
  if(gesture.kind==="shape"){
   gesture.current=p;const x=Math.min(gesture.start.x,p.x),y=Math.min(gesture.start.y,p.y),w=Math.max(1,Math.abs(p.x-gesture.start.x)),h=Math.max(1,Math.abs(p.y-gesture.start.y));previewShape.style.left=x+"px";previewShape.style.top=y+"px";previewShape.style.width=w+"px";previewShape.style.height=h+"px";return;
@@ -330,7 +336,7 @@ function compressImage(file){
 }
 async function addImageFiles(files,point){
  let offset=0;
- for(const f of [...files]){if(!f.type.startsWith("image/"))continue;try{const result=await compressImage(f);createElement("image",point.x+offset,point.y+offset,{src:result.data,w:result.w,h:result.h,originalW:result.w,originalH:result.h});offset+=24;}catch(err){notify("Falha ao carregar imagem");}}
+ for(const f of [...files]){if(!f.type.startsWith("image/"))continue;try{const result=await compressImage(f);createElement("image",point.x+offset,point.y+offset,{src:result.data,w:360,h:360*(result.h/result.w),aspect:result.h/result.w,originalW:result.w,originalH:result.h});offset+=24;}catch(err){notify("Falha ao carregar imagem");}}
 }
 fileInput.addEventListener("change",async()=>{const p=worldPoint({clientX:innerWidth/2,clientY:innerHeight/2});await addImageFiles(fileInput.files,p);fileInput.value="";});
 document.addEventListener("paste",async ev=>{const items=[...(ev.clipboardData&&ev.clipboardData.items||[])];const imgs=items.filter(i=>i.type.startsWith("image/")).map(i=>i.getAsFile()).filter(Boolean);if(imgs.length){ev.preventDefault();const p=worldPoint({clientX:innerWidth/2,clientY:innerHeight/2});await addImageFiles(imgs,p);}});
