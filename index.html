@@ -65,6 +65,11 @@ button{font:inherit;color:inherit;cursor:pointer}
 #palette.open{display:grid}
 .swatch{width:24px;height:24px;border:2px solid #ffffff3b;border-radius:50%;padding:0}
 .swatch:hover{outline:2px solid white;outline-offset:2px}
+#more-menu{position:fixed;z-index:42;top:70px;left:calc(50% + 310px);display:none;min-width:190px;padding:6px;background:#25262d;border:1px solid #41434d;border-radius:11px;box-shadow:var(--shadow)}
+#more-menu.open{display:flex;flex-direction:column}
+#more-menu button{border:0;text-align:left;background:transparent;border-radius:7px;padding:9px 10px;color:#d8d7df;font-size:12px}
+#more-menu button:hover{background:#ffffff12}
+#more-menu .menu-sep{height:1px;background:#444650;margin:4px 3px}
 #file-input{display:none}
 #toast{position:fixed;right:23px;top:68px;z-index:45;padding:8px 11px;border-radius:8px;background:#292a31;border:1px solid #454650;color:#d8d7df;font-size:12px;opacity:0;transform:translateY(-4px);transition:.18s;pointer-events:none}
 #toast.show{opacity:1;transform:translateY(0)}
@@ -103,7 +108,18 @@ button{font:inherit;color:inherit;cursor:pointer}
  <button class="tool" id="color-button" title="Cor da ferramenta / seleção"><svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18h1.2a2 2 0 0 0 1.2-3.6 1.8 1.8 0 0 1 1.1-3.2H18a3 3 0 0 0 3-3c0-4.5-4-8.2-9-8.2z"/><circle cx="7.5" cy="11" r="1"/><circle cx="10" cy="7.5" r="1"/><circle cx="15" cy="8" r="1"/></svg></button>
  <button class="tool" id="undo-button" title="Desfazer (Ctrl + Z)"><svg viewBox="0 0 24 24"><path d="M9 14L4 9l5-5M4 9h9a7 7 0 0 1 7 7v3"/></svg></button>
  <button class="tool" id="redo-button" title="Refazer (Ctrl + Shift + Z)"><svg viewBox="0 0 24 24"><path d="M15 14l5-5-5-5m5 5h-9a7 7 0 0 0-7 7v3"/></svg></button>
+ <button class="tool" id="more-button" title="Mais opções"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1" fill="currentColor"/><circle cx="12" cy="12" r="1" fill="currentColor"/><circle cx="19" cy="12" r="1" fill="currentColor"/></svg></button>
 </nav>
+<div id="more-menu" role="menu">
+ <button data-action="duplicate">Duplicar seleção <span style="float:right;color:#858794">Ctrl+D</span></button>
+ <button data-action="select-all">Selecionar tudo <span style="float:right;color:#858794">Ctrl+A</span></button>
+ <button data-action="fit">Enquadrar conteúdo</button>
+ <div class="menu-sep"></div>
+ <button data-action="front">Trazer para frente</button>
+ <button data-action="back">Enviar para trás</button>
+ <div class="menu-sep"></div>
+ <button data-action="delete" style="color:#f09ba5">Excluir seleção</button>
+</div>
 <button id="save-button" title="Salvar quadro (Ctrl + S)"><svg viewBox="0 0 24 24"><path d="M5 3h12l4 4v14H3V3h2zM7 3v6h10V3M7 21v-8h10v8"/></svg><span>Salvar</span></button>
 <div id="palette" role="dialog" aria-label="Escolher cor">
  <button class="swatch" data-color="#e9e7f0" style="background:#e9e7f0" title="Branco suave"></button>
@@ -360,10 +376,28 @@ function applyColor(color){
 }
 palette.querySelectorAll("[data-color]").forEach(b=>b.addEventListener("click",()=>applyColor(b.dataset.color)));
 $("#custom-color").addEventListener("input",ev=>applyColor(ev.target.value));
-document.addEventListener("pointerdown",ev=>{if(!palette.contains(ev.target)&&ev.target!==$("#color-button"))palette.classList.remove("open");});
+document.addEventListener("pointerdown",ev=>{if(!palette.contains(ev.target)&&ev.target!==$("#color-button"))palette.classList.remove("open");if(!moreMenu.contains(ev.target)&&ev.target!==$("#more-button"))moreMenu.classList.remove("open");});
 function undo(){if(!undoStack.length)return;redoStack.push(JSON.stringify(state));state=JSON.parse(undoStack.pop());selectedIds.clear();selectedLink=null;renderAll();save(false);}
 function redo(){if(!redoStack.length)return;undoStack.push(JSON.stringify(state));state=JSON.parse(redoStack.pop());selectedIds.clear();selectedLink=null;renderAll();save(false);}
 $("#undo-button").onclick=undo;$("#redo-button").onclick=redo;
+const moreMenu=$("#more-menu");
+$("#more-button").addEventListener("click",()=>moreMenu.classList.toggle("open"));
+function duplicateSelection(){
+ if(!selectedIds.size)return;snapshot();const copies=state.elements.filter(e=>selectedIds.has(e.id)).map(e=>{const c=clone(e);c.id=uid();c.x+=28;c.y+=28;return c;});state.elements.push(...copies);selectedIds=new Set(copies.map(e=>e.id));selectedLink=null;renderAll();autosave();
+}
+function selectAll(){selectedIds=new Set(state.elements.map(e=>e.id));selectedLink=null;renderAll();}
+function fitAll(){
+ if(!state.elements.length){scale=1;viewX=innerWidth/2;viewY=innerHeight/2;applyView();return;}
+ const minX=Math.min(...state.elements.map(e=>e.x)),minY=Math.min(...state.elements.map(e=>e.y));
+ const maxX=Math.max(...state.elements.map(e=>e.x+e.w)),maxY=Math.max(...state.elements.map(e=>e.y+e.h));
+ const w=Math.max(1,maxX-minX),h=Math.max(1,maxY-minY);
+ scale=Math.max(.22,Math.min(1.5,(innerWidth-180)/w,(innerHeight-160)/h));
+ viewX=innerWidth/2-(minX+w/2)*scale;viewY=innerHeight/2-(minY+h/2)*scale;applyView();
+}
+function reorderSelection(front){
+ if(!selectedIds.size)return;snapshot();const selected=state.elements.filter(e=>selectedIds.has(e.id));const rest=state.elements.filter(e=>!selectedIds.has(e.id));state.elements=front?rest.concat(selected):selected.concat(rest);renderNodes();renderLinks();autosave();
+}
+moreMenu.addEventListener("click",ev=>{const b=ev.target.closest("[data-action]");if(!b)return;const a=b.dataset.action;if(a==="duplicate")duplicateSelection();if(a==="select-all")selectAll();if(a==="fit")fitAll();if(a==="front")reorderSelection(true);if(a==="back")reorderSelection(false);if(a==="delete")deleteSelection();moreMenu.classList.remove("open");});
 saveButton.addEventListener("click",()=>save(true));
 function deleteSelection(){
  if(selectedIds.size===0&&!selectedLink)return;snapshot();
@@ -380,6 +414,8 @@ window.addEventListener("keydown",ev=>{
  if((ev.ctrlKey||ev.metaKey)&&ev.key.toLowerCase()==="s"){ev.preventDefault();save(true);return;}
  if((ev.ctrlKey||ev.metaKey)&&ev.key.toLowerCase()==="z"){ev.preventDefault();if(ev.shiftKey)redo();else undo();return;}
  if((ev.ctrlKey||ev.metaKey)&&ev.key.toLowerCase()==="y"){ev.preventDefault();redo();return;}
+ if((ev.ctrlKey||ev.metaKey)&&ev.key.toLowerCase()==="d"){ev.preventDefault();duplicateSelection();return;}
+ if((ev.ctrlKey||ev.metaKey)&&ev.key.toLowerCase()==="a"){ev.preventDefault();selectAll();return;}
  if(ev.key==="Delete"||ev.key==="Backspace"){deleteSelection();return;}
  if(ev.key==="Escape"){setTool("select");selectedIds.clear();selectedLink=null;renderAll();return;}
  if(ev.key.toLowerCase()==="k"){locked=!locked;setTool(locked?"hand":"select");return;}
