@@ -149,6 +149,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 <div id="bottom-controls">
  <button id="boards-button" title="Meus quadros"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M8 4v16M8 9h13"/></svg><span class="control-label" id="active-board-label">Quadro 1</span></button>
  <button id="new-board-button" title="Criar novo quadro"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+ <button id="bakeit-plan-button" title="Abrir planejamento Bake It!"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M8 2v4M16 2v4M3 9h18M8 13h3M8 17h7"/></svg><span class="control-label">Plano</span></button>
  <button id="clear-board-button" title="Apagar tudo deste quadro"><svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M7 7l1 13h8l1-13M10 11v5M14 11v5"/></svg></button>
  <button id="theme-button" title="Alternar modo claro/escuro"><svg id="theme-icon" viewBox="0 0 24 24"><path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5 8.5 8.5 0 1 0 20.5 14.5z"/></svg></button>
 </div>
@@ -210,6 +211,143 @@ function switchBoard(id){
 }
 function createBoard(){
  syncActiveBoard();const id=uid();const n=boards.length+1;boards.push({id,name:"Quadro "+n,data:{elements:[],links:[],strokes:[]}});activeBoardId=id;state={elements:[],links:[],strokes:[]};selectedIds.clear();selectedLink=null;undoStack=[];redoStack=[];scale=1;viewX=innerWidth/2;viewY=innerHeight/2;applyView();renderAll();save(false);boardMenu.classList.remove("open");refreshBoardControls();notify("Novo quadro criado");
+}
+function createBakeItPlan(){
+ const marker="bakeit-sprint-2026-12-30";
+ const existing=boards.find(b=>b.template===marker);
+ if(existing){switchBoard(existing.id);notify("Planejamento Bake It! aberto");return;}
+ syncActiveBoard();
+ const id=uid();
+ const data={elements:[],links:[],strokes:[]};
+ data.elements.push({id:uid(),type:"text",x:-705,y:-700,w:1040,h:70,text:"BAKE IT!  /  PLANO DE PRODUÇÃO — 30 DE DEZEMBRO",color:"#f0c48e"});
+ data.elements.push({id:uid(),type:"text",x:-700,y:-640,w:1040,h:55,text:"11:00 → 00:00  •  entrega máxima  •  foco em construção, interiores principais e montagem",color:"#d4c7b2"});
+ const cards=[
+  {x:-705,y:-535,title:"ALVO DA ENTREGA  /  PRIORIDADES",rows:[
+   "3 padarias diferentes, com exterior e interior funcional",
+   "1 casa reutilizável, com exterior e interior",
+   "Lojas e serviços: fachadas reconhecíveis / estruturas base",
+   "8 barracas modulares de mercado",
+   "Kit básico de árvores, plantas, troncos e pedras",
+   "Cenário montado em blockout e arquivo organizado"
+  ]},
+  {x:-350,y:-535,title:"11:00–11:25  /  PREPARAR",rows:[
+   "Abrir o projeto e salvar uma cópia de segurança",
+   "Separar pastas: Buildings, Interiors, Props, Nature, Map",
+   "Pesquisar nos 1.100+ assets antes de modelar algo novo",
+   "Definir escala e aumentar a largura das construções",
+   "Escolher materiais-base: madeira, parede, pedra e telhado"
+  ]},
+  {x:5,y:-535,title:"11:25–13:10  /  3 PADARIAS — EXTERIOR",rows:[
+   "Aumentar largura e proporções das três",
+   "Definir silhueta e telhado de cada estilo",
+   "Construir paredes, pilares e fundações",
+   "Adicionar portas e janelas como peças separadas",
+   "Evitar vitrines e aberturas desnecessárias",
+   "Diferenciar cottage, francesa e woodland sem só trocar cores"
+  ]},
+  {x:-705,y:-270,title:"13:10–13:25  /  PAUSA + BACKUP",rows:[
+   "Salvar uma nova versão",
+   "Levantar o que falta sem recomeçar os modelos",
+   "Voltar direto para os interiores"
+  ]},
+  {x:-350,y:-270,title:"13:25–16:00  /  INTERIORES DAS PADARIAS",rows:[
+   "Criar circulação funcional e entrada clara",
+   "Área de café, mesas, caixa e balcões",
+   "Expositores de doces e área de bebidas",
+   "Cozinha completa separada do salão",
+   "Preparação, forno, ingredientes e estoque seco",
+   "Banheiro de clientes",
+   "Estufa, cultivos e área agrícola",
+   "Espaço de galinhas, vacas e abrigos",
+   "Conferir escadas e mezanino, quando houver"
+  ]},
+  {x:5,y:-270,title:"16:00–17:30  /  CASA RESIDENCIAL",rows:[
+   "Exterior mais largo, simples e bem proporcionado",
+   "Sala, quarto, cozinha e jantar",
+   "Banheiro e espaço para pet",
+   "Quintal ou jardim pequeno",
+   "Deixar móveis separados para personalização",
+   "Segunda casa: só fazer se estiver confirmada no escopo"
+  ]},
+  {x:-705,y:5,title:"17:30–17:50  /  PAUSA",rows:[
+   "Comer, beber água e descansar os olhos",
+   "Salvar o projeto antes de mudar de categoria"
+  ]},
+  {x:-350,y:5,title:"17:50–19:15  /  LOJAS E SERVIÇOS",rows:[
+   "General Store — mercearia",
+   "Seed & Garden — jardinagem",
+   "Furniture & Decoration — móveis",
+   "Recipe Book Shop — livros de receitas",
+   "Clothing Boutique — roupas",
+   "Hair & Beauty Salon — salão",
+   "Pet Shop & Adoption Center",
+   "Veterinary Clinic — veterinário",
+   "Village Bank — banco",
+   "Community Center — centro comunitário",
+   "Delivery & Postal Office — correios",
+   "Real Estate Office — imobiliária",
+   "Meta desta janela: fachadas e volumes principais; interiores detalhados ficam para a extensão"
+  ]},
+  {x:5,y:5,title:"19:15–20:00  /  MERCADO EXTERNO",rows:[
+   "Barraca de frutas e vegetais",
+   "Barraca de flores e confeitaria",
+   "Barraca de mel",
+   "Barraca de roupas",
+   "Barraca de artesanato",
+   "Barraca de evento sazonal",
+   "Fonte central e quadro de anúncios",
+   "Usar uma estrutura-base e variar toldos, placas e produtos"
+  ]},
+  {x:-705,y:280,title:"20:00–21:15  /  KIT DE AMBIENTE",rows:[
+   "Árvores: 2–3 silhuetas e tamanhos",
+   "Plantas e arbustos: pequenos conjuntos reutilizáveis",
+   "Flores, folhas e vegetação rasteira",
+   "Troncos, galhos e pedras para morros",
+   "Bancos, lanternas, barris, cercas e placas",
+   "Usar os assets fornecidos; modelar só o que realmente estiver faltando"
+  ]},
+  {x:-350,y:280,title:"21:15–22:00  /  ANIMAÇÃO E VFX",rows:[
+   "Movimento suave de vento nas copas",
+   "Pequena oscilação em plantas e flores",
+   "Partículas leves de vento",
+   "Folhas caindo em poucos pontos do cenário",
+   "Um efeito bem feito vale mais que vários efeitos inacabados"
+  ]},
+  {x:5,y:280,title:"22:00–23:00  /  MONTAGEM DO CENÁRIO",rows:[
+   "Distribuir as construções nos bairros",
+   "Marcar ruas, acessos e áreas de circulação",
+   "Blockout de morros e pedras",
+   "Definir área de floresta, parque e lago",
+   "Adicionar árvores e vegetação para dar escala",
+   "Iluminação geral e leitura visual do mapa"
+  ]},
+  {x:-705,y:555,title:"23:00–23:40  /  REVISÃO TÉCNICA",rows:[
+   "Fachadas largas e proporções consistentes",
+   "Entradas, portas, escadas e pisos conectados",
+   "Colisões e caminhos livres",
+   "Separar peças editáveis e nomear modelos",
+   "Remover peças duplicadas e geometria desnecessária",
+   "Testar enquadramento e desempenho"
+  ]},
+  {x:-350,y:555,title:"23:40–00:00  /  HANDOFF",rows:[
+   "Salvar arquivo final e cópia de segurança",
+   "Capturar imagens das construções concluídas",
+   "Listar claramente o que ficou para a extensão",
+   "Enviar atualização para a cliente até 00:00"
+  ]},
+  {x:5,y:555,title:"EXTENSÃO A NEGOCIAR  /  NÃO ESCONDER",rows:[
+   "Interiores completos das 12 lojas e serviços",
+   "Detalhamento final de floresta, parque e lago",
+   "Segunda casa, se for uma exigência adicional",
+   "Props personalizados que não existam nos assets",
+   "VFX extras e acabamento ambiental avançado"
+  ]}
+ ];
+ cards.forEach(c=>data.elements.push({id:uid(),type:"checklist",x:c.x,y:c.y,w:322,h:150,title:c.title,rows:c.rows.map(text=>({id:uid(),text,done:false}))}));
+ data.elements.push({id:uid(),type:"text",x:390,y:-535,w:300,h:210,text:"REGRAS DO SPRINT\n\n• Textura: limite de 20 min por busca.\n• Tutorial: só para uma dúvida específica; limite de 10 min.\n• Prop difícil: tente reutilizar/combinar assets; se travar por 12–15 min, faça uma versão simples e siga.\n• Blender só quando realmente compensar.\n• Não aperfeiçoe um detalhe enquanto falta uma construção inteira.",color:"#e6cda8"});
+ data.elements.push({id:uid(),type:"text",x:390,y:-270,w:300,h:210,text:"LEMBRETE\n\nVocê não precisa criar os 1.100 assets de novo.\n\nPriorize a arquitetura, a leitura visual, as proporções e a funcionalidade dos interiores.\n\nA decoração fina vem depois.",color:"#b9c9b2"});
+ boards.push({id,name:"Bake It! — Sprint 30/12",template:marker,data:clone(data)});
+ activeBoardId=id;state=data;selectedIds.clear();selectedLink=null;undoStack=[];redoStack=[];scale=1;viewX=innerWidth/2;viewY=innerHeight/2;renderAll();applyView();fitAll();save(false);refreshBoardControls();notify("Plano Bake It! adicionado aos seus quadros");
 }
 function clearBoard(){
  if(!confirm("Apagar todos os elementos, setas e desenhos deste quadro?"))return;
@@ -468,6 +606,7 @@ function redo(){if(!redoStack.length)return;undoStack.push(JSON.stringify(state)
 $("#undo-button").onclick=undo;$("#redo-button").onclick=redo;
 $("#boards-button").onclick=()=>{boardMenu.classList.toggle("open");refreshBoardControls();};
 $("#new-board-button").onclick=createBoard;
+$("#bakeit-plan-button").onclick=createBakeItPlan;
 $("#clear-board-button").onclick=clearBoard;
 $("#theme-button").onclick=()=>{document.body.classList.toggle("light");const light=document.body.classList.contains("light");localStorage.setItem("references-theme",light?"light":"dark");$("#theme-icon").innerHTML=light?'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M2 12h2m16 0h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>':'<path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5 8.5 8.5 0 1 0 20.5 14.5z"/>';};
 if(localStorage.getItem("references-theme")==="light"){$("#theme-button").click();}
