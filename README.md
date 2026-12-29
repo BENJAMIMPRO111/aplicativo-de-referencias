@@ -1,40 +1,36 @@
 # Aplicativo de Referências
 
-Um canvas visual em tema escuro para organizar ideias, tarefas, imagens e relações entre projetos.
+Canvas visual em tema escuro e quadriculado para organizar ideias, tarefas, imagens e relações entre projetos.
 
 ## Ferramentas
 
-- **Selecionar:** mover elementos, selecionar e redimensionar.
-- **Mão:** navegar pelo quadro.
+- **Canvas:** mão, bloqueio, seleção, movimentação e zoom pelo scroll.
 - **Formas:** retângulo, losango e elipse.
-- **Seta inteligente e linha:** conectores com extremidades que podem se prender aos elementos e acompanhar seu movimento.
-- **Desenho livre:** rabiscar diretamente no canvas.
-- **Texto livre:** notas tipográficas sem cartão de fundo.
-- **Checklist:** cartões de tarefas com caixas de seleção, no estilo de um bloco de notas.
-- **Imagem:** upload, arrastar e soltar ou colar imagens com Ctrl + V.
-- **Cores:** paleta para novos elementos e para elementos/conectores selecionados.
-- **Apagar, desfazer e refazer.**
+- **Seta inteligente:** segue o trajeto do arrasto, suaviza a curva e pode prender suas pontas aos elementos; as conexões acompanham os elementos quando eles são movidos.
+- **Linha:** conexão simples entre pontos ou elementos.
+- **Desenho livre:** rabiscos diretamente no quadro.
+- **Texto livre:** escrita sem cartão de fundo, com aparência manuscrita.
+- **Checklist:** cartão de tarefas com caixas de seleção, título e inclusão/remoção de linhas.
+- **Imagens:** upload, arrastar e soltar ou colar com Ctrl + V. As imagens aparecem sem nome de arquivo.
+- **Cores:** paleta para elementos e conexões; também é possível selecionar uma seta e mudar sua cor.
+- **Organização:** desfazer/refazer, duplicar, selecionar tudo, enquadrar o conteúdo e alterar a ordem das camadas.
+- **Borracha:** apagar elementos, conexões e traços.
 
 ## Atalhos
 
 | Atalho | Ação |
 |---|---|
-| V | Selecionar |
-| H | Mão |
-| R | Retângulo |
-| O | Elipse |
-| A | Seta |
-| L | Linha |
-| D | Desenho livre |
-| T | Texto livre |
-| C | Checklist |
-| I | Inserir imagem |
-| E | Borracha |
+| V / H | Selecionar / Mão |
+| R / O | Retângulo / Elipse |
+| A / L | Seta / Linha |
+| D / T | Desenho livre / Texto |
+| C / I / E | Checklist / Imagem / Borracha |
 | Espaço + arrastar | Mover o canvas |
 | Scroll | Zoom |
 | Ctrl + V | Colar imagem |
 | Ctrl + S | Salvar |
-| Ctrl + Z / Ctrl + Shift + Z | Desfazer / refazer |
+| Ctrl + Z / Ctrl + Shift + Z | Desfazer / Refazer |
+| Ctrl + D / Ctrl + A | Duplicar seleção / Selecionar tudo |
 | Delete | Excluir seleção |
 
 ## Dados e privacidade
