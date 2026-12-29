@@ -1,20 +1,25 @@
 # Aplicativo de Referências
 
-Canvas visual em tema escuro e quadriculado para organizar ideias, tarefas, imagens e relações entre projetos.
+Um canvas visual em tema escuro ou claro para organizar ideias, tarefas, imagens e relações entre projetos.
 
 ## Ferramentas
 
-- **Canvas:** mão, bloqueio, seleção, movimentação e zoom pelo scroll.
+- **Selecionar:** arrastar para selecionar uma área, clicar em elementos e mover múltiplos itens juntos.
+- **Mão:** mover o canvas com a ferramenta, com o botão do meio do mouse ou segurando Espaço.
+- **Navegação por teclado:** WASD e setas direcionais. No menu de quadros é possível alternar entre WASD, setas ou ambos.
 - **Formas:** retângulo, losango e elipse.
-- **Seta inteligente:** segue o trajeto do arrasto, suaviza a curva e pode prender suas pontas aos elementos; as conexões acompanham os elementos quando eles são movidos.
+- **Seta inteligente:** desenhar um trajeto livre, suavizar a curva e prender as pontas aos elementos. As conexões acompanham os elementos quando são movidos e possuem ponta de seta visível.
 - **Linha:** conexão simples entre pontos ou elementos.
-- **Desenho livre:** rabiscos diretamente no quadro.
-- **Texto livre:** escrita sem cartão de fundo, com aparência manuscrita.
-- **Checklist:** cartão de tarefas com caixas de seleção, título e inclusão/remoção de linhas.
+- **Desenho livre:** rabiscar diretamente no canvas. Atalho P.
+- **Texto livre:** escrita sem cartão de fundo.
+- **Checklist:** cartão vazio que começa sem título ou tarefas prontas; use “Adicionar tarefa” para criar cada caixa.
 - **Imagens:** upload, arrastar e soltar ou colar com Ctrl + V. As imagens aparecem sem nome de arquivo.
-- **Cores:** paleta para elementos e conexões; também é possível selecionar uma seta e mudar sua cor.
-- **Organização:** desfazer/refazer, duplicar, selecionar tudo, enquadrar o conteúdo e alterar a ordem das camadas.
-- **Borracha:** apagar elementos, conexões e traços.
+- **Borracha contínua:** manter pressionado e atravessar elementos, conexões e traços para apagar.
+- **Cores:** paleta para elementos e conexões selecionados.
+- **Organização:** desfazer/refazer, duplicar, selecionar tudo, enquadrar conteúdo e alterar camadas.
+- **Quadros separados:** criar espaços independentes, alternar entre eles e renomeá-los.
+- **Tema:** alternar entre modo escuro e claro.
+- **Salvar:** grava os quadros no armazenamento local do navegador. Há salvamento automático.
 
 ## Atalhos
 
@@ -22,10 +27,12 @@ Canvas visual em tema escuro e quadriculado para organizar ideias, tarefas, imag
 |---|---|
 | V / H | Selecionar / Mão |
 | R / O | Retângulo / Elipse |
-| A / L | Seta / Linha |
-| D / T | Desenho livre / Texto |
+| G / L | Seta / Linha |
+| P / T | Desenho livre / Texto |
 | C / I / E | Checklist / Imagem / Borracha |
+| WASD / Setas | Navegar pelo canvas (configurável no menu de quadros) |
 | Espaço + arrastar | Mover o canvas |
+| Botão do meio + arrastar | Mover o canvas |
 | Scroll | Zoom |
 | Ctrl + V | Colar imagem |
 | Ctrl + S | Salvar |
@@ -35,7 +42,7 @@ Canvas visual em tema escuro e quadriculado para organizar ideias, tarefas, imag
 
 ## Dados e privacidade
 
-Esta versão salva automaticamente no armazenamento local do navegador. O botão **Salvar** força a gravação. Os quadros ainda não sincronizam entre navegadores ou dispositivos e não existe login ou armazenamento em nuvem.
+O conteúdo é salvo no armazenamento local do navegador. Os quadros ficam neste dispositivo e neste navegador; ainda não existe login ou sincronização em nuvem entre dispositivos.
 
 As imagens são redimensionadas e comprimidas ao serem inseridas para reduzir o espaço utilizado.
 
