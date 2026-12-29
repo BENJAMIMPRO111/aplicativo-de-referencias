@@ -236,7 +236,7 @@ function nodePointerDown(ev,id){
  const node=elementById(id);if(!node)return;
  if(locked){selectedIds=new Set([id]);selectedLink=null;renderAll();return;}
  if(ev.target.classList.contains("resize-handle"))return;
- if(ev.target.isContentEditable||ev.target.closest("button")){if(!selectedIds.has(id)){selectedIds=new Set([id]);selectedLink=null;renderAll();}ev.stopPropagation();return;}
+ if((ev.target.isContentEditable||ev.target.closest("button"))&&!ev.target.closest(".node-grip")){if(!selectedIds.has(id)){selectedIds=new Set([id]);selectedLink=null;nodesLayer.querySelectorAll(".node").forEach(n=>n.classList.toggle("selected",n.dataset.id===id));}ev.stopPropagation();return;}
  if(ev.shiftKey){if(selectedIds.has(id))selectedIds.delete(id);else selectedIds.add(id);selectedLink=null;renderAll();ev.stopPropagation();return;}
  if(!selectedIds.has(id))selectedIds=new Set([id]);
  selectedLink=null;renderNodes();renderLinks();
